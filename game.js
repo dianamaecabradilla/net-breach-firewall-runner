@@ -154,8 +154,8 @@
     let combo = 1;
     let comboTimer = 0;
     let packetsCollected = 0;
-    let maxIntegrity = 3;
-    let integrity = 3;
+    let maxIntegrity = 4;
+    let integrity = maxIntegrity;
     let distanceTraveled = 0;
 
     // Timers & Powerups
@@ -425,11 +425,15 @@
     }
 
     // --- Spawner ---
+    // How fast things fall: 1 is the original speed, lower is easier. Rows are spaced out
+    // to match, so slowing down never makes the screen more crowded.
+    const PACE = 0.8;
+
     function spawnWave() {
         const margin = 36;
         const laneCount = width >= 540 ? 6 : 5;
         const laneW = (width - margin * 2) / laneCount;
-        const baseSpeed = 190 + Math.min(280, (level - 1) * 28);
+        const baseSpeed = PACE * (190 + Math.min(280, (level - 1) * 28));
 
         const roll = Math.random();
 
@@ -642,7 +646,7 @@
         spawnTimer -= worldDt;
         if (spawnTimer <= 0) {
             spawnWave();
-            spawnTimer = Math.max(0.46, 1.08 - (level - 1) * 0.065);
+            spawnTimer = Math.max(0.46, 1.08 - (level - 1) * 0.065) / PACE;
         }
 
         // Update Pulses

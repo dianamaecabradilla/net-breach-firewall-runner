@@ -2,7 +2,7 @@
 
 A cyberpunk arcade game for the browser. **[Play it here](https://dianamaecabradilla.github.io/games/net-breach/)**
 
-Dodge the firewalls, collect data packets to build a combo, and shoot encrypted nodes for bonus points. The game speeds up with every level, and three hits end the run.
+Dodge the firewalls, collect data packets to build a combo, and shoot encrypted nodes for bonus points. The game speeds up with every level, and four hits end the run.
 
 ## Controls
 
