@@ -1,0 +1,218 @@
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-weight: 100 800;
+    font-display: swap;
+    src: url('fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Orbitron';
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('fonts/orbitron-latin.woff2') format('woff2');
+}
+
+:root {
+    --bg-dark: #060911;
+    --neon-cyan: #00f3ff;
+    --neon-magenta: #ff007f;
+    --neon-amber: #ffaa00;
+    --neon-red: #ff2a4b;
+    --neon-green: #00ff9d;
+}
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-dark);
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.font-display {
+    font-family: 'Orbitron', sans-serif;
+}
+
+/* Subtle CRT Scanline Overlay */
+.scanlines {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 0, 0, 0.25) 50%,
+        rgba(0, 0, 0, 0.25)
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0.45;
+}
+
+/* Radial Vignette */
+.vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, transparent 50%, rgba(2, 4, 10, 0.85) 100%);
+    pointer-events: none;
+    z-index: 39;
+}
+
+/* Neon Glows */
+.glow-cyan {
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.7), 0 0 20px rgba(0, 243, 255, 0.4);
+}
+.glow-magenta {
+    text-shadow: 0 0 10px rgba(255, 0, 127, 0.7), 0 0 20px rgba(255, 0, 127, 0.4);
+}
+.glow-amber {
+    text-shadow: 0 0 10px rgba(255, 170, 0, 0.7), 0 0 20px rgba(255, 170, 0, 0.4);
+}
+.box-glow-cyan {
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.25), inset 0 0 10px rgba(0, 243, 255, 0.1);
+}
+.box-glow-red {
+    box-shadow: 0 0 20px rgba(255, 42, 75, 0.35), inset 0 0 15px rgba(255, 42, 75, 0.15);
+}
+
+/* Cyber Button */
+.cyber-btn {
+    position: relative;
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.15), rgba(0, 243, 255, 0.05));
+    border: 1px solid rgba(0, 243, 255, 0.6);
+    color: var(--neon-cyan);
+    transition: all 0.18s ease;
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+    cursor: pointer;
+}
+.cyber-btn:hover {
+    background: rgba(0, 243, 255, 0.25);
+    box-shadow: 0 0 24px rgba(0, 243, 255, 0.55);
+    transform: translateY(-1px);
+}
+.cyber-btn:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+.cyber-btn-magenta {
+    background: linear-gradient(135deg, rgba(255, 0, 127, 0.15), rgba(255, 0, 127, 0.05));
+    border: 1px solid rgba(255, 0, 127, 0.6);
+    color: var(--neon-magenta);
+    box-shadow: 0 0 12px rgba(255, 0, 127, 0.2);
+}
+.cyber-btn-magenta:hover {
+    background: rgba(255, 0, 127, 0.25);
+    box-shadow: 0 0 24px rgba(255, 0, 127, 0.55);
+}
+
+#game-container {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    height: 100%;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(0, 243, 255, 0.25);
+    background: #070b14;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 243, 255, 0.08);
+}
+
+@media (max-width: 768px) {
+    #game-container {
+        max-width: 100%;
+        max-height: none;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+    }
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    cursor: crosshair;
+}
+
+/* Pulse animation for badges */
+@keyframes pulse-border {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+.animate-pulse-slow {
+    animation: pulse-border 1.8s infinite;
+}
+
+/* Overlays scroll when the screen is too short to fit them */
+.overlay {
+    overflow-y: auto;
+    touch-action: pan-y;
+}
+.overlay * {
+    touch-action: pan-y;
+}
+.overlay > div {
+    margin: auto;
+}
+
+/* The game fills small screens, where the vignette would darken the HUD and buttons */
+@media (max-width: 768px) {
+    .vignette { display: none; }
+}
+
+/* Tighten the menus on short screens, such as the PC on the portfolio */
+@media (max-height: 620px) {
+    .vignette { display: none; }
+    .overlay { padding: 0.75rem; }
+    .overlay .mb-6 { margin-bottom: 0.875rem; }
+    .overlay .cyber-btn { padding-block: 0.625rem; }
+    .overlay .p-6 { padding: 1rem; }
+    .overlay .mb-5 { margin-bottom: 0.75rem; }
+}
+
+/* Show the controls that match the device */
+.touch-only {
+    display: none;
+}
+@media (pointer: coarse) {
+    .touch-only { display: inline-block; }
+    .mouse-only { display: none; }
+}
+
+@media (max-width: 359px) {
+    .combo-stat { display: none; }
+}
+
+:focus-visible {
+    outline: 2px solid var(--neon-cyan);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-pulse-slow { animation: none; }
+}
+
+/* Portfolio preview: swipes scroll the page until the game is used */
+.previewing,
+.previewing * {
+    touch-action: pan-y !important;
+}

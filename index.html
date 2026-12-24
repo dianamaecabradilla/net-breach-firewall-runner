@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NET BREACH: Firewall Runner</title>
+    <meta name="description" content="A cyberpunk arcade dodge-and-shoot game. Slip past the firewalls, grab data packets and break encrypted nodes.">
+    <meta name="theme-color" content="#060911">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="tailwind.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+
+    <!-- Main Game Container -->
+    <div id="game-container">
+        <!-- Top HUD -->
+        <header class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 bg-slate-950/90 border-b border-cyan-500/30 backdrop-blur-md">
+            <!-- Left: Score & High Score -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div>
+                    <div class="text-[10px] tracking-widest text-cyan-400/70 uppercase">Score</div>
+                    <div id="hud-score" class="font-display text-base sm:text-xl font-bold text-cyan-300 glow-cyan leading-tight">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] tracking-widest text-slate-400 uppercase">Best</div>
+                    <div id="hud-best" class="font-display text-sm sm:text-base font-semibold text-slate-200 leading-tight">0</div>
+                </div>
+                <div class="combo-stat">
+                    <div class="text-[10px] tracking-widest text-magenta-400 uppercase" style="color:#ff4da6;">Combo</div>
+                    <div id="hud-combo" class="font-display text-sm sm:text-base font-bold text-pink-400 glow-magenta leading-tight">x1</div>
+                </div>
+            </div>
+
+            <!-- Center: Wave / Level & Integrity -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div class="text-center">
+                    <div class="text-[10px] tracking-widest text-amber-400/80 uppercase">Node</div>
+                    <div id="hud-level" class="font-display text-sm sm:text-base font-bold text-amber-300 glow-amber leading-tight">LV 01</div>
+                </div>
+                <div class="flex items-center gap-1" id="hud-integrity" title="System Integrity">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Right: Controls (Sound & Pause) -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-sound" class="p-2 rounded-lg bg-slate-900/90 border border-slate-700 hover:border-cyan-400 text-cyan-300 transition" title="Toggle Sound (M)" aria-label="Toggle sound">
+                    <!-- Sound On SVG -->
+                    <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                    </svg>
+                    <!-- Sound Off SVG -->
+                    <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <button id="btn-pause" class="p-2 rounded-lg bg-slate-900/90 border border-slate-700 hover:border-amber-400 text-amber-300 transition hidden" title="Pause / Resume (P)" aria-label="Pause or resume">
+                    <svg id="icon-pause" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                    </svg>
+                    <svg id="icon-play" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Active Power-up Bar -->
+        <div id="powerup-bar" class="relative z-20 flex items-center justify-center gap-2 px-3 py-1 bg-slate-950/75 border-b border-slate-800/80 min-h-[26px] text-[10px] sm:text-xs font-semibold tracking-wider">
+            <span class="text-slate-500 uppercase" id="status-idle-msg">SYS.READY // AWAITING BREACH</span>
+            <div id="active-powerups" class="flex items-center gap-3"></div>
+        </div>
+
+        <!-- Canvas Wrapper -->
+        <div class="relative flex-1 w-full overflow-hidden">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- START OVERLAY -->
+            <div id="overlay-start" class="overlay absolute inset-0 z-30 flex flex-col p-5 bg-slate-950/90 backdrop-blur-sm">
+                <div class="text-center max-w-md w-full">
+                    <div class="inline-block px-3 py-1 mb-3 text-[11px] font-bold tracking-[0.25em] text-cyan-300 uppercase border border-cyan-500/40 rounded-full bg-cyan-500/10">
+                        v2.5 // Security Protocol
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-5xl font-black tracking-wider text-white glow-cyan mb-1">
+                        NET BREACH
+                    </h1>
+                    <p class="font-display text-xs sm:text-sm tracking-[0.3em] text-pink-400 glow-magenta uppercase mb-6">
+                        Firewall Runner
+                    </p>
+
+                    <!-- How to Play Grid -->
+                    <div class="grid grid-cols-2 gap-2.5 text-left mb-6 text-xs bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded-sm bg-red-500 shadow-[0_0_8px_#ff2a4b] shrink-0"></span>
+                            <span class="text-slate-300"><strong class="text-red-400">Firewall:</strong> Dodge or lose integrity</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f3ff] shrink-0"></span>
+                            <span class="text-slate-300"><strong class="text-cyan-300">Data Packet:</strong> Collect for combo</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rotate-45 bg-fuchsia-500 shadow-[0_0_8px_#ff007f] shrink-0"></span>
+                            <span class="text-slate-300"><strong class="text-pink-400">Encrypted:</strong> Shoot with pulse</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded bg-amber-400 shadow-[0_0_8px_#ffaa00] shrink-0"></span>
+                            <span class="text-slate-300"><strong class="text-amber-300">Zero-Day:</strong> Shield / Slow / 2x</span>
+                        </div>
+                    </div>
+
+                    <!-- Controls hint -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400 mb-6">
+                        <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">← → / A D</span>
+                        <span>or</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">Mouse / Touch</span>
+                        <span class="mx-1">•</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-300"><span class="mouse-only">Space / Click</span><span class="touch-only">Pulse button</span></span>
+                        <span class="mouse-only">Pulse Shot</span><span class="touch-only">Hold to shoot</span>
+                    </div>
+
+                    <button id="btn-start" class="cyber-btn w-full py-3.5 rounded-xl font-display text-base sm:text-lg font-bold tracking-[0.2em] uppercase">
+                        Initiate Breach
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAUSE OVERLAY -->
+            <div id="overlay-pause" class="overlay absolute inset-0 z-30 flex flex-col p-5 bg-slate-950/75 backdrop-blur-sm hidden">
+                <div class="text-center p-6 rounded-2xl bg-slate-900/90 border border-amber-500/40 box-glow-cyan max-w-xs w-full">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-300 glow-amber tracking-widest mb-2">PAUSED</h2>
+                    <p class="text-xs text-slate-400 mb-6">CONNECTION SUSPENDED</p>
+                    <button id="btn-resume" class="cyber-btn w-full py-3 rounded-xl font-display text-sm font-bold tracking-widest uppercase mb-3">
+                        Resume Run
+                    </button>
+                    <button id="btn-restart-pause" class="cyber-btn cyber-btn-magenta w-full py-2.5 rounded-xl font-display text-xs font-bold tracking-widest uppercase">
+                        Abort &amp; Restart
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME OVER OVERLAY -->
+            <div id="overlay-gameover" class="overlay absolute inset-0 z-30 flex flex-col p-5 bg-slate-950/90 backdrop-blur-sm hidden">
+                <div class="text-center p-6 sm:p-7 rounded-2xl bg-slate-900/95 border border-red-500/50 box-glow-red max-w-sm w-full">
+                    <div class="inline-block px-3 py-0.5 mb-2 text-[10px] font-bold tracking-[0.25em] text-red-400 uppercase border border-red-500/40 rounded-full bg-red-500/10">
+                        Trace Complete
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-black text-red-400 tracking-wider mb-5">
+                        SYSTEM BREACHED
+                    </h2>
+
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase tracking-widest">Final Score</div>
+                            <div id="go-score" class="font-display text-xl font-bold text-cyan-300 glow-cyan mt-1">0</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase tracking-widest">High Score</div>
+                            <div id="go-best" class="font-display text-xl font-bold text-amber-300 glow-amber mt-1">0</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase tracking-widest">Max Node</div>
+                            <div id="go-level" class="font-display text-lg font-bold text-white mt-1">LV 01</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase tracking-widest">Packets</div>
+                            <div id="go-packets" class="font-display text-lg font-bold text-pink-400 mt-1">0</div>
+                        </div>
+                    </div>
+
+                    <div id="go-new-best" class="hidden text-xs font-bold text-amber-300 glow-amber tracking-widest uppercase mb-4 animate-pulse-slow">
+                        ★ New Record Logged ★
+                    </div>
+
+                    <button id="btn-restart" class="cyber-btn w-full py-3.5 rounded-xl font-display text-base font-bold tracking-[0.2em] uppercase">
+                        Reboot Run
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control hints, plus the pulse button on touch screens -->
+        <footer id="mobile-footer" class="relative z-20 flex items-center justify-between px-4 py-2 bg-slate-950/90 border-t border-cyan-500/20 text-[11px] text-slate-400">
+            <span class="mouse-only">HOLD <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">SPACE</kbd> OR CLICK TO FIRE PULSE</span>
+            <span class="touch-only text-[10px] text-slate-400">DRAG TO STEER</span>
+            <button id="btn-fire-mobile" class="touch-only px-4 py-1.5 rounded-lg bg-pink-500/20 border border-pink-500/60 text-pink-300 font-display text-xs font-bold tracking-wider active:bg-pink-500/40">
+                PULSE
+            </button>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#00ff9d]"></span>
+                <span id="hud-fps" class="text-[10px] text-slate-500">ONLINE</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
