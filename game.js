@@ -553,6 +553,22 @@
         if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.4);
     }
 
+    // --- Hit Test ---
+    // Only the body of the ship counts, a circle that fits inside the drawn hull, so
+    // grazing something with the nose or a wing tip is safe. Blocks are tested at the
+    // angle they are drawn.
+    const SHIP_CORE = { y: 2, r: 9 };
+
+    function touchesShip(e) {
+        const dx = player.x - e.x;
+        const dy = player.y + SHIP_CORE.y - e.y;
+        const cos = Math.cos(e.rot || 0);
+        const sin = Math.sin(e.rot || 0);
+        const gapX = Math.max(0, Math.abs(dx * cos + dy * sin) - e.w / 2);
+        const gapY = Math.max(0, Math.abs(dy * cos - dx * sin) - e.h / 2);
+        return Math.hypot(gapX, gapY) < SHIP_CORE.r;
+    }
+
     // --- Main Update Loop ---
     function update(dt) {
         if (gameState === STATE.GAMEOVER) updateEffects(dt);
@@ -685,10 +701,7 @@
             // Collision with player
             let collided = false;
             if (e.type === 'firewall' || e.type === 'encrypted') {
-                const ew = e.w || 28;
-                const eh = e.h || 28;
-                collided = Math.abs(e.x - player.x) < (ew + player.w * 0.72) / 2 &&
-                           Math.abs(e.y - player.y) < (eh + player.h * 0.72) / 2;
+                collided = touchesShip(e);
             } else {
                 const dist = Math.hypot(e.x - player.x, e.y - player.y);
                 collided = dist < (e.r || 12) + 20;
@@ -736,7 +749,7 @@
                         integrity--;
                         combo = 1;
                         comboTimer = 0;
-                        player.invuln = 1.6;
+                        player.invuln = 2;
                         audio.sfxHit();
                         triggerShake(12, 0.35);
                         triggerFlash('#ff2a4b', 0.35);
